@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2349">
+<title>Upright phone alerts</title>
+<link rel="icon" href="dgci.png">
+<style>
+:root{--navy:#1f2349;--deep:#161937;--sky:#15b4e9;--orange:#f79618;--sun:#fcc60d;--flame:#f26e24;--bad:#b54516;--good:#0b5f86;--cream:#f3efec;--field:var(--navy)}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:system-ui,"Segoe UI",Roboto,Tahoma,"Noto Sans Arabic",sans-serif;background:var(--field);color:#fff;min-height:100vh;line-height:1.45;transition:background-color .4s;padding:max(12px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+body[data-state=good]{--field:var(--good)}body[data-state=bad]{--field:var(--bad)}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer;border-radius:999px;padding:.7rem 1.1rem;font-weight:700;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff}
+.main{background:var(--orange);border-color:var(--orange);color:var(--navy)}
+.wrap{max-width:30rem;margin:0 auto;display:grid;gap:14px}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{height:40px;background:#fff;border-radius:9px;padding:4px 6px;display:flex;align-items:center}
+.logo img{height:100%;display:block}
+.w57{font-weight:800;color:var(--navy);font-size:1.05rem;padding-inline:9px}.w57 b{color:var(--sky)}
+.brand .app{font-weight:700}.brand .app small{display:block;font-weight:400;opacity:.8;font-size:.78rem}
+.brand .sp{margin-inline-start:auto}
+.sm{padding:.35rem .8rem;font-size:.85rem}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;background:rgba(255,255,255,.14);border-radius:999px;padding:.2rem .65rem}
+.pill i{width:9px;height:9px;border-radius:50%;background:#b7b9cf}.pill.on i{background:#4ade80}.pill.wait i{background:var(--sun)}
+.big{display:grid;gap:6px;padding:4px 2px}
+.big h1{font-size:2.3rem;line-height:1.05}
+.big p{opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{background:rgba(0,0,0,.18);border-radius:12px;padding:8px 10px}
+.stats span{display:block;font-size:.78rem;opacity:.85}.stats b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.card{background:#fff;color:var(--navy);border-radius:14px;padding:14px;display:grid;gap:9px}
+.card.alert{border-top:6px solid var(--flame)}.card.rem{border-top:6px solid var(--sky)}
+.card h2{font-size:1.25rem;line-height:1.2}
+.card img{width:100%;border-radius:8px;display:block}
+.card small{color:#55587a}
+.card button{border-color:#b9bbd3;color:var(--navy)}.card .main{color:var(--navy)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.fixed{background:#e6f7fd;color:#0b5f86;border-radius:8px;padding:6px 10px;font-weight:700}
+.hist{display:grid;gap:8px}
+.hist div{display:flex;gap:10px;align-items:center;background:rgba(0,0,0,.18);border-radius:10px;padding:6px}
+.hist img{width:64px;height:42px;object-fit:cover;border-radius:6px;flex:none}
+.hist span{font-size:.88rem}
+.note{font-size:.85rem;opacity:.85}
+.stripe{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--sky) 0 25%,var(--sun) 25% 50%,var(--orange) 50% 75%,var(--flame) 75%)}
+pre{white-space:pre-wrap;font:inherit;margin:0}
+</style>
+</head>
+<body data-state="idle">
+<div class="wrap">
+ <div class="brand"><span class="logo"><img src="dgci.png" alt="DGCI"></span><!--L57--><span class="logo w57">573<b>57</b></span><!--/L57--><div class="app">Upright<small data-i="sub">Phone alerts</small></div><button class="sm sp" id="lang">العربية</button></div>
+ <div class="stripe"></div>
+ <div><span class="pill" id="conn"><i></i><span id="connT"></span></span></div>
+
+ <section id="noId" class="card" hidden><h2 data-i="noIdT">Scan the code on your computer</h2><p data-i="noIdP">Open Upright on the computer, open “Phone alerts”, select “Show QR code” and scan it with this phone’s camera.</p></section>
+
+ <button class="main" id="arm" hidden data-i="arm">Turn on alerts</button>
+ <p class="note" id="armNote" hidden data-i="armNote">Tap once so this phone can play sounds and stay awake. Keep this page open; you can lock the screen on Android if notifications are allowed.</p>
+
+ <section class="big" id="live"><h1 id="word"></h1><p id="why"></p></section>
+ <div class="stats" id="stats" hidden><div><span data-i="good">Good posture</span><b id="sPct">–</b></div><div><span data-i="water">Water in</span><b id="sWater">–</b></div><div><span data-i="brk">Break in</span><b id="sBrk">–</b></div></div>
+
+ <section class="card rem" id="rem" hidden><h2 id="remT"></h2><p id="remP"></p><div class="row"><button class="main" id="remYes"></button><button id="remLater" data-i="later">Later</button></div></section>
+ <section class="card alert" id="al" hidden><h2 id="alT"></h2><img id="alI" alt="" hidden><p id="alP"></p><p class="fixed" id="alF" hidden data-i="fixedT">✓ Posture fixed</p><small id="alW"></small><div class="row"><button id="alX" data-i="dismiss">Dismiss</button></div></section>
+ <section class="card" id="sum" hidden><h2 data-i="sumT">Session summary</h2><pre id="sumP"></pre></section>
+
+ <h3 id="histH" hidden data-i="hist" style="font-size:1rem">Earlier alerts</h3>
+ <div class="hist" id="hist"></div>
+ <p class="note" data-i="priv">Alerts come straight from your computer over an encrypted connection. A free PeerJS server only helps the two devices find each other.</p>
+</div>
+<script src="peerjs.min.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+let lang = localStorage.getItem('upright-lang') === 'ar' ? 'ar' : (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+const TX = {
+ en: { sub: 'Phone alerts', noIdT: 'Scan the code on your computer', noIdP: 'Open Upright on the computer, open “Phone alerts”, select “Show QR code” and scan it with this phone’s camera.', arm: 'Turn on alerts', armNote: 'Tap once so this phone can play sounds and stay awake. Keep this page open; you can lock the screen on Android if notifications are allowed.',
+  good: 'Good posture', water: 'Water in', brk: 'Break in', later: 'Later', fixedT: '✓ Posture fixed', dismiss: 'Dismiss', sumT: 'Session summary', hist: 'Earlier alerts', priv: 'Alerts come straight from your computer over an encrypted connection. A free PeerJS server only helps the two devices find each other.',
+  cOn: 'Connected to your computer', cWait: 'Connecting…', cOff: 'Computer not reachable. Is Upright open? Retrying…', cUnpaired: 'Unpaired. Scan the new code on the computer.',
+  idle: 'Waiting for a session', idleP: 'Start the camera in Upright on your computer.', cal: 'Calibrating', calP: 'Sit up straight in front of the camera.', goodW: '✓ Good posture', goodP: 'Keep it up.', badW: '✕ Bad posture', away: 'Nobody at the desk', awayP: 'Timers are paused.', hidden: 'Can’t see you well', hiddenP: 'Keep both shoulders in the picture.', rest: 'On a break', restP: s => `Back in ${s}. Stretch and move around.`, stopped: 'The camera stopped', stoppedP: 'Check the camera on the computer.', ended: 'Session ended', endedP: 'The report is on the computer.',
+  drank: 'I drank water', startBreak: 'Start break', now: 'Now', armed: 'Alerts are on', noNotif: 'This phone does not allow web notifications, so keep this page on screen. Sound and vibration still work.' },
+ ar: { sub: 'تنبيهات الهاتف', noIdT: 'امسح الرمز الظاهر على الكمبيوتر', noIdP: 'افتح Upright على الكمبيوتر، ثم «تنبيهات الهاتف»، واختر «إظهار رمز QR» وامسحه بكاميرا هذا الهاتف.', arm: 'تشغيل التنبيهات', armNote: 'اضغط مرة واحدة ليتمكن الهاتف من تشغيل الصوت والبقاء مستيقظًا. اترك هذه الصفحة مفتوحة، ويمكنك قفل الشاشة على Android إذا سمحت بالإشعارات.',
+  good: 'جلسة صحيحة', water: 'الماء بعد', brk: 'الاستراحة بعد', later: 'لاحقًا', fixedT: '✓ تم تصحيح الجلسة', dismiss: 'إغلاق', sumT: 'ملخص الجلسة', hist: 'تنبيهات سابقة', priv: 'تصل التنبيهات مباشرة من الكمبيوتر عبر اتصال مشفّر. يساعد خادم PeerJS المجاني الجهازين فقط على إيجاد بعضهما.',
+  cOn: 'متصل بالكمبيوتر', cWait: 'جارٍ الاتصال…', cOff: 'لا يمكن الوصول إلى الكمبيوتر. هل Upright مفتوح؟ جارٍ إعادة المحاولة…', cUnpaired: 'تم إلغاء الربط. امسح الرمز الجديد على الكمبيوتر.',
+  idle: 'بانتظار بدء جلسة', idleP: 'شغّل الكاميرا في Upright على الكمبيوتر.', cal: 'جارٍ المعايرة', calP: 'اجلس مستقيمًا أمام الكاميرا.', goodW: '✓ جلسة صحيحة', goodP: 'استمر هكذا.', badW: '✕ جلسة خاطئة', away: 'لا يوجد أحد على المكتب', awayP: 'المؤقتات متوقفة.', hidden: 'لا أراك جيدًا', hiddenP: 'أبقِ كتفيك داخل الصورة.', rest: 'في استراحة', restP: s => `العودة بعد ${s}. تمدّد وتحرّك.`, stopped: 'توقفت الكاميرا', stoppedP: 'تحقّق من الكاميرا على الكمبيوتر.', ended: 'انتهت الجلسة', endedP: 'التقرير على الكمبيوتر.',
+  drank: 'شربت الماء', startBreak: 'بدء الاستراحة', now: 'الآن', armed: 'التنبيهات مفعّلة', noNotif: 'هذا الهاتف لا يسمح بإشعارات الويب، لذا أبقِ الصفحة ظاهرة. الصوت والاهتزاز يعملان.' }
+};
+const t = (k, ...a) => { const v = TX[lang][k] ?? TX.en[k]; return typeof v === 'function' ? v(...a) : v; };
+const clock = s => { s = Math.max(0, Math.ceil(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
+const hm = ms => new Date(ms || Date.now()).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+
+function applyLang() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
+  $('lang').textContent = lang === 'ar' ? 'English' : 'العربية';
+  connUI(); render(); if (remK) showRem(remK);
+}
+$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('upright-lang', lang); applyLang(); };
+
+/* ---------- alerts on this phone ---------- */
+let actx = null, armed = false, wake = null, swReg = null;
+async function arm() {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); await actx.resume(); } catch { }
+  chime('remind');
+  if ('Notification' in window) { try { if (Notification.permission === 'default') await Notification.requestPermission(); } catch { } }
+  if ('serviceWorker' in navigator) { try { swReg = await navigator.serviceWorker.register('sw.js'); } catch { } }
+  await keepAwake(); armed = true; $('arm').hidden = true; $('armNote').hidden = true;
+  if (!('Notification' in window) || Notification.permission !== 'granted') { $('armNote').textContent = t('noNotif'); $('armNote').hidden = false; }
+}
+async function keepAwake() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible') { wake = await navigator.wakeLock.request('screen'); } } catch { } }
+document.addEventListener('visibilitychange', () => { if (armed && document.visibilityState === 'visible') keepAwake(); });
+$('arm').onclick = arm;
+function chime(kind) {
+  if (!actx) return;
+  try {
+    if (actx.state === 'suspended') actx.resume();
+    const notes = kind === 'alert' ? [[880, 0], [660, .18], [880, .36], [660, .54]] : [[660, 0], [990, .2]];
+    for (const [f, at] of notes) { const o = actx.createOscillator(), g = actx.createGain(), s = actx.currentTime + at; o.frequency.value = f; g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(.35, s + .02); g.gain.exponentialRampToValueAtTime(.0001, s + .16); o.connect(g).connect(actx.destination); o.start(s); o.stop(s + .18); }
+  } catch { }
+}
+async function pop(title, body, img, kind) {
+  chime(kind); try { navigator.vibrate && navigator.vibrate(kind === 'alert' ? [250, 120, 250, 120, 250] : [200]); } catch { }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  const o = { body, tag: 'upright-' + kind, renotify: true, icon: 'dgci.png', badge: 'dgci.png', vibrate: [250, 120, 250] };
+  if (img) o.image = img;
+  try { const r = swReg || await navigator.serviceWorker.getRegistration(); if (r) return r.showNotification(title, o); } catch { }
+  try { new Notification(title, o); } catch { }
+}
+
+/* ---------- connection ---------- */
+const id = decodeURIComponent(location.hash.slice(1));
+const validId = /^upright-[0-9a-f]{16}$/.test(id);
+let peer = null, conn = null, connState = 'wait', retry = 0, retryT = 0, unpaired = false;
+function connUI() {
+  const c = $('conn'); c.className = 'pill' + (connState === 'on' ? ' on' : connState === 'wait' ? ' wait' : '');
+  $('connT').textContent = unpaired ? t('cUnpaired') : connState === 'on' ? t('cOn') : connState === 'wait' ? t('cWait') : t('cOff');
+}
+function later() { clearTimeout(retryT); if (unpaired) return; retryT = setTimeout(dial, Math.min(15000, 2000 + retry++ * 1500)); }
+function dial() {
+  if (unpaired) return;
+  if (!peer || peer.destroyed) {
+    peer = new Peer({ host: '0.peerjs.com', port: 443, path: '/', secure: true, debug: 0 });
+    peer.on('open', dial);
+    peer.on('disconnected', () => { setTimeout(() => { try { if (!peer.destroyed) peer.reconnect(); } catch { } }, 2000); });
+    peer.on('error', e => { if (e.type === 'peer-unavailable') { connState = 'off'; connUI(); later(); } else if (!peer.open || ['network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type)) { try { peer.destroy(); } catch { } connState = 'off'; connUI(); later(); } });
+    return;
+  }
+  if (!peer.open) return;
+  if (conn && conn.open) return;
+  connState = 'wait'; connUI();
+  const c = conn = peer.connect(id, { reliable: true });
+  const guard = setTimeout(() => { if (c === conn && !c.open) { try { c.close(); } catch { } connState = 'off'; connUI(); later(); } }, 12000);
+  c.on('open', () => { clearTimeout(guard); retry = 0; connState = 'on'; connUI(); c.send({ t: 'hi' }); });
+  c.on('data', onData);
+  c.on('close', () => { clearTimeout(guard); if (c === conn) { connState = 'off'; connUI(); later(); } });
+  c.on('error', () => { clearTimeout(guard); if (c === conn) { connState = 'off'; connUI(); later(); } });
+}
+const send = m => { try { conn && conn.open && conn.send(m); } catch { } };
+
+/* ---------- what the computer sends ---------- */
+let st = { phase: 'idle' }, remK = null, ended = false;
+function onData(d) {
+  if (!d || typeof d !== 'object') return;
+  if (d.t === 'hello' || d.t === 'lang') { if (d.lang && d.lang !== lang) { lang = d.lang; localStorage.setItem('upright-lang', lang); applyLang(); } ended = false; render(); }
+  else if (d.t === 'status') { st = d; if (d.phase !== 'idle') ended = false; if (!d.rem && remK) hideRem(); render(); }
+  else if (d.t === 'alert') { showAlert(d); pop(d.title, d.tip, d.img, 'alert'); }
+  else if (d.t === 'fixed') { $('alF').hidden = $('al').hidden; }
+  else if (d.t === 'remind') { remK = d.k; showRem(d.k, d); pop(d.title, d.text, null, 'remind'); }
+  else if (d.t === 'remDone') { if (remK === d.k) hideRem(); }
+  else if (d.t === 'break') { hideRem(); }
+  else if (d.t === 'breakEnd') { pop('Upright', d.text, null, 'remind'); }
+  else if (d.t === 'summary') { $('sumP').textContent = d.text; $('sum').hidden = false; pop('Upright', d.text.split('\n')[0], null, 'remind'); }
+  else if (d.t === 'end') { ended = true; hideRem(); render(); }
+  else if (d.t === 'unpair') { unpaired = true; try { conn.close(); peer.destroy(); } catch { } connUI(); }
+}
+let lastAlert = null;
+function showAlert(d) {
+  if (lastAlert && lastAlert.img && !lastAlert.test) addHist(lastAlert);
+  lastAlert = d;
+  $('alT').textContent = d.title; $('alP').textContent = d.tip; $('alW').textContent = hm(d.at);
+  $('alI').hidden = !d.img; if (d.img) { $('alI').src = d.img; $('alI').alt = d.title; }
+  $('alF').hidden = true; $('al').hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
+}
+function addHist(d) {
+  const h = document.createElement('div'); h.innerHTML = '<img alt=""><span></span>'; h.firstChild.src = d.img; h.lastChild.textContent = `${hm(d.at)} · ${d.title}`;
+  $('hist').prepend(h); while ($('hist').children.length > 8) $('hist').lastChild.remove(); $('histH').hidden = false;
+}
+$('alX').onclick = () => { $('al').hidden = true; if (lastAlert && lastAlert.img && !lastAlert.test) addHist(lastAlert); lastAlert = null; };
+function showRem(k, d) {
+  $('remT').textContent = d ? d.title : $('remT').textContent; $('remP').textContent = d ? d.text : $('remP').textContent;
+  $('remYes').textContent = k === 'water' ? t('drank') : t('startBreak'); $('rem').hidden = false;
+}
+function hideRem() { remK = null; $('rem').hidden = true; }
+$('remYes').onclick = () => { if (remK) send({ t: 'ack', k: remK }); };
+$('remLater').onclick = () => { if (remK) send({ t: 'snooze', k: remK }); };
+function render() {
+  const p = st.phase, s = st.state;
+  const [w, y, body] = ended ? [t('ended'), t('endedP'), 'idle'] : p === 'idle' || !p ? [t('idle'), t('idleP'), 'idle'] : p === 'cal' ? [t('cal'), t('calP'), 'idle'] : p === 'rest' ? [t('rest'), t('restP', clock(st.restLeft)), 'idle'] : p === 'stopped' ? [t('stopped'), t('stoppedP'), 'idle'] :
+    s === 'bad' ? [t('badW'), lastAlert && !lastAlert.test ? lastAlert.tip : '', 'bad'] : s === 'away' ? [t('away'), t('awayP'), 'idle'] : s === 'hidden' ? [t('hidden'), t('hiddenP'), 'idle'] : [t('goodW'), t('goodP'), 'good'];
+  $('word').textContent = w; $('why').textContent = y; document.body.dataset.state = body;
+  const live = !ended && p && p !== 'idle';
+  $('stats').hidden = !live;
+  if (live) { $('sPct').textContent = st.pct == null ? '–' : st.pct + ' %'; $('sWater').textContent = st.rem === 'water' ? t('now') : clock(st.water); $('sBrk').textContent = st.rem === 'break' ? t('now') : clock(st.brk); }
+}
+
+applyLang();
+if (!validId) { $('noId').hidden = false; $('live').hidden = true; $('conn').hidden = true; }
+else { $('arm').hidden = false; $('armNote').hidden = false; dial(); }
+</script>
+</body>
+</html>
