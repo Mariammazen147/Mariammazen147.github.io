@@ -1,10 +1,10 @@
-// Lets the Upright phone page show system notifications (Android Chrome needs a service worker for them).
+// Lets the Qawam phone page show system notifications (Android Chrome needs a service worker for them).
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) if (c.url.includes('/upright/')) return c.focus();
+    for (const c of list) if (c.url.includes('/qawam/')) return c.focus();
     return self.clients.openWindow('./');
   }));
 });
