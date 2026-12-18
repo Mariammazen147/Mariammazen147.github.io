@@ -181,6 +181,7 @@ function showAlert(d) {
   $('alT').textContent = d.title; $('alP').textContent = d.tip; $('alW').textContent = hm(d.at);
   $('alI').hidden = !d.img; if (d.img) { $('alI').src = d.img; $('alI').alt = d.title; }
   $('alF').hidden = true; $('al').hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
+  render();
 }
 function addHist(d) {
   const h = document.createElement('div'); h.innerHTML = '<img alt=""><span></span>'; h.firstChild.src = d.img; h.lastChild.textContent = `${hm(d.at)} · ${d.title}`;
