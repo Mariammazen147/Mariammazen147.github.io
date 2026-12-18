@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1f2349">
-<title>Qawam phone alerts</title>
+<title>Équilibre phone alerts</title>
 <link rel="icon" href="dgci.png">
 <style>
 :root{--navy:#1f2349;--deep:#161937;--sky:#15b4e9;--orange:#f79618;--sun:#fcc60d;--flame:#f26e24;--bad:#b54516;--good:#0b5f86;--cream:#f3efec;--field:var(--navy)}
@@ -49,11 +49,11 @@ pre{white-space:pre-wrap;font:inherit;margin:0}
 </head>
 <body data-state="idle">
 <div class="wrap">
- <div class="brand"><span class="logo"><img src="dgci.png" alt="DGCI"></span><span class="logo"><img src="logo57357.png" alt="57357"></span><div class="app"><span data-i="app">Qawam</span><small data-i="sub">Phone alerts</small></div><button class="sm sp" id="lang">العربية</button></div>
+ <div class="brand"><span class="logo"><img src="dgci.png" alt="DGCI"></span><span class="logo"><img src="logo57357.png" alt="57357"></span><div class="app"><span data-i="app">Équilibre</span><small data-i="sub">Phone alerts</small></div><button class="sm sp" id="lang">العربية</button></div>
  <div class="stripe"></div>
  <div><span class="pill" id="conn"><i></i><span id="connT"></span></span></div>
 
- <section id="noId" class="card" hidden><h2 data-i="noIdT">Scan the code on your computer</h2><p data-i="noIdP">Open Qawam on the computer, open “Phone alerts”, select “Show QR code” and scan it with this phone’s camera.</p></section>
+ <section id="noId" class="card" hidden><h2 data-i="noIdT">Scan the code on your computer</h2><p data-i="noIdP">Open Équilibre on the computer, open “Phone alerts”, select “Show QR code” and scan it with this phone’s camera.</p></section>
 
  <button class="main" id="arm" hidden data-i="arm">Turn on alerts</button>
  <p class="note" id="armNote" hidden data-i="armNote">Tap once so this phone can play sounds and stay awake. Keep this page open; you can lock the screen on Android if notifications are allowed.</p>
@@ -73,17 +73,17 @@ pre{white-space:pre-wrap;font:inherit;margin:0}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-let lang = localStorage.getItem('qawam-lang') === 'ar' ? 'ar' : (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+let lang = localStorage.getItem('equilibre-lang') === 'ar' ? 'ar' : (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
 const TX = {
- en: { app: 'Qawam', sub: 'Phone alerts', noIdT: 'Scan the code on your computer', noIdP: 'Open Qawam on the computer, open “Phone alerts”, select “Show QR code” and scan it with this phone’s camera.', arm: 'Turn on alerts', armNote: 'Tap once so this phone can play sounds and stay awake. Keep this page open; you can lock the screen on Android if notifications are allowed.',
+ en: { app: 'Équilibre', sub: 'Phone alerts', noIdT: 'Scan the code on your computer', noIdP: 'Open Équilibre on the computer, open “Phone alerts”, select “Show QR code” and scan it with this phone’s camera.', arm: 'Turn on alerts', armNote: 'Tap once so this phone can play sounds and stay awake. Keep this page open; you can lock the screen on Android if notifications are allowed.',
   good: 'Good posture', water: 'Water in', brk: 'Break in', later: 'Later', fixedT: '✓ Posture fixed', dismiss: 'Dismiss', sumT: 'Session summary', hist: 'Earlier alerts', priv: 'Alerts come straight from your computer over an encrypted connection. A free PeerJS server only helps the two devices find each other.',
-  cOn: 'Connected to your computer', cWait: 'Connecting…', cOff: 'Computer not reachable. Is Qawam open? Retrying…', cUnpaired: 'Unpaired. Scan the new code on the computer.',
-  idle: 'Waiting for a session', idleP: 'Start the camera in Qawam on your computer.', cal: 'Calibrating', calP: 'Sit up straight in front of the camera.', goodW: '✓ Good posture', goodP: 'Keep it up.', badW: '✕ Bad posture', away: 'Nobody at the desk', awayP: 'Timers are paused.', hidden: 'Can’t see you well', hiddenP: 'Keep both shoulders in the picture.', rest: 'On a break', restP: s => `Back in ${s}. Stretch and move around.`, stopped: 'The camera stopped', stoppedP: 'Check the camera on the computer.', ended: 'Session ended', endedP: 'The report is on the computer.',
+  cOn: 'Connected to your computer', cWait: 'Connecting…', cOff: 'Computer not reachable. Is Équilibre open? Retrying…', cUnpaired: 'Unpaired. Scan the new code on the computer.',
+  idle: 'Waiting for a session', idleP: 'Start the camera in Équilibre on your computer.', cal: 'Calibrating', calP: 'Sit up straight in front of the camera.', goodW: '✓ Good posture', goodP: 'Keep it up.', badW: '✕ Bad posture', away: 'Nobody at the desk', awayP: 'Timers are paused.', hidden: 'Can’t see you well', hiddenP: 'Keep both shoulders in the picture.', rest: 'On a break', restP: s => `Back in ${s}. Stretch and move around.`, stopped: 'The camera stopped', stoppedP: 'Check the camera on the computer.', ended: 'Session ended', endedP: 'The report is on the computer.',
   drank: 'I drank water', startBreak: 'Start break', now: 'Now', armed: 'Alerts are on', noNotif: 'This phone does not allow web notifications, so keep this page on screen. Sound and vibration still work.' },
- ar: { app: 'قوام', sub: 'تنبيهات الهاتف', noIdT: 'امسح الرمز الظاهر على الكمبيوتر', noIdP: 'افتح «قوام» على الكمبيوتر، ثم «تنبيهات الهاتف»، واختر «إظهار رمز QR» وامسحه بكاميرا هذا الهاتف.', arm: 'تشغيل التنبيهات', armNote: 'اضغط مرة واحدة ليتمكن الهاتف من تشغيل الصوت والبقاء مستيقظًا. اترك هذه الصفحة مفتوحة، ويمكنك قفل الشاشة على Android إذا سمحت بالإشعارات.',
+ ar: { app: 'Équilibre', sub: 'تنبيهات الهاتف', noIdT: 'امسح الرمز الظاهر على الكمبيوتر', noIdP: 'افتح «Équilibre» على الكمبيوتر، ثم «تنبيهات الهاتف»، واختر «إظهار رمز QR» وامسحه بكاميرا هذا الهاتف.', arm: 'تشغيل التنبيهات', armNote: 'اضغط مرة واحدة ليتمكن الهاتف من تشغيل الصوت والبقاء مستيقظًا. اترك هذه الصفحة مفتوحة، ويمكنك قفل الشاشة على Android إذا سمحت بالإشعارات.',
   good: 'جلسة صحيحة', water: 'الماء بعد', brk: 'الاستراحة بعد', later: 'لاحقًا', fixedT: '✓ تم تصحيح الجلسة', dismiss: 'إغلاق', sumT: 'ملخص الجلسة', hist: 'تنبيهات سابقة', priv: 'تصل التنبيهات مباشرة من الكمبيوتر عبر اتصال مشفّر. يساعد خادم PeerJS المجاني الجهازين فقط على إيجاد بعضهما.',
-  cOn: 'متصل بالكمبيوتر', cWait: 'جارٍ الاتصال…', cOff: 'لا يمكن الوصول إلى الكمبيوتر. هل «قوام» مفتوح؟ جارٍ إعادة المحاولة…', cUnpaired: 'تم إلغاء الربط. امسح الرمز الجديد على الكمبيوتر.',
-  idle: 'بانتظار بدء جلسة', idleP: 'شغّل الكاميرا في «قوام» على الكمبيوتر.', cal: 'جارٍ المعايرة', calP: 'اجلس مستقيمًا أمام الكاميرا.', goodW: '✓ جلسة صحيحة', goodP: 'استمر هكذا.', badW: '✕ جلسة خاطئة', away: 'لا يوجد أحد على المكتب', awayP: 'المؤقتات متوقفة.', hidden: 'لا أراك جيدًا', hiddenP: 'أبقِ كتفيك داخل الصورة.', rest: 'في استراحة', restP: s => `العودة بعد ${s}. تمدّد وتحرّك.`, stopped: 'توقفت الكاميرا', stoppedP: 'تحقّق من الكاميرا على الكمبيوتر.', ended: 'انتهت الجلسة', endedP: 'التقرير على الكمبيوتر.',
+  cOn: 'متصل بالكمبيوتر', cWait: 'جارٍ الاتصال…', cOff: 'لا يمكن الوصول إلى الكمبيوتر. هل «Équilibre» مفتوح؟ جارٍ إعادة المحاولة…', cUnpaired: 'تم إلغاء الربط. امسح الرمز الجديد على الكمبيوتر.',
+  idle: 'بانتظار بدء جلسة', idleP: 'شغّل الكاميرا في «Équilibre» على الكمبيوتر.', cal: 'جارٍ المعايرة', calP: 'اجلس مستقيمًا أمام الكاميرا.', goodW: '✓ جلسة صحيحة', goodP: 'استمر هكذا.', badW: '✕ جلسة خاطئة', away: 'لا يوجد أحد على المكتب', awayP: 'المؤقتات متوقفة.', hidden: 'لا أراك جيدًا', hiddenP: 'أبقِ كتفيك داخل الصورة.', rest: 'في استراحة', restP: s => `العودة بعد ${s}. تمدّد وتحرّك.`, stopped: 'توقفت الكاميرا', stoppedP: 'تحقّق من الكاميرا على الكمبيوتر.', ended: 'انتهت الجلسة', endedP: 'التقرير على الكمبيوتر.',
   drank: 'شربت الماء', startBreak: 'بدء الاستراحة', now: 'الآن', armed: 'التنبيهات مفعّلة', noNotif: 'هذا الهاتف لا يسمح بإشعارات الويب، لذا أبقِ الصفحة ظاهرة. الصوت والاهتزاز يعملان.' }
 };
 const t = (k, ...a) => { const v = TX[lang][k] ?? TX.en[k]; return typeof v === 'function' ? v(...a) : v; };
@@ -96,7 +96,7 @@ function applyLang() {
   $('lang').textContent = lang === 'ar' ? 'English' : 'العربية';
   connUI(); render(); if (remK) showRem(remK);
 }
-$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('qawam-lang', lang); applyLang(); };
+$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('equilibre-lang', lang); applyLang(); };
 
 /* ---------- alerts on this phone ---------- */
 let actx = null, armed = false, wake = null, swReg = null;
@@ -122,7 +122,7 @@ function chime(kind) {
 async function pop(title, body, img, kind) {
   chime(kind); try { navigator.vibrate && navigator.vibrate(kind === 'alert' ? [250, 120, 250, 120, 250] : [200]); } catch { }
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  const o = { body, tag: 'qawam-' + kind, renotify: true, icon: 'dgci.png', badge: 'dgci.png', vibrate: [250, 120, 250] };
+  const o = { body, tag: 'equilibre-' + kind, renotify: true, icon: 'dgci.png', badge: 'dgci.png', vibrate: [250, 120, 250] };
   if (img) o.image = img;
   try { const r = swReg || await navigator.serviceWorker.getRegistration(); if (r) return r.showNotification(title, o); } catch { }
   try { new Notification(title, o); } catch { }
@@ -130,7 +130,7 @@ async function pop(title, body, img, kind) {
 
 /* ---------- connection ---------- */
 const id = decodeURIComponent(location.hash.slice(1));
-const validId = /^qawam-[0-9a-f]{16}$/.test(id);
+const validId = /^equilibre-[0-9a-f]{16}$/.test(id);
 let peer = null, conn = null, connState = 'wait', retry = 0, retryT = 0, unpaired = false;
 function connUI() {
   const c = $('conn'); c.className = 'pill' + (connState === 'on' ? ' on' : connState === 'wait' ? ' wait' : '');
@@ -162,7 +162,7 @@ const send = m => { try { conn && conn.open && conn.send(m); } catch { } };
 let st = { phase: 'idle' }, remK = null, ended = false;
 function onData(d) {
   if (!d || typeof d !== 'object') return;
-  if (d.t === 'hello' || d.t === 'lang') { if (d.lang && d.lang !== lang) { lang = d.lang; localStorage.setItem('qawam-lang', lang); applyLang(); } ended = false; render(); }
+  if (d.t === 'hello' || d.t === 'lang') { if (d.lang && d.lang !== lang) { lang = d.lang; localStorage.setItem('equilibre-lang', lang); applyLang(); } ended = false; render(); }
   else if (d.t === 'status') { st = d; if (d.phase !== 'idle') ended = false; if (!d.rem && remK) hideRem(); render(); }
   else if (d.t === 'alert') { showAlert(d); pop(d.title, d.tip, d.img, 'alert'); }
   else if (d.t === 'fixed') { $('alF').hidden = $('al').hidden; }
